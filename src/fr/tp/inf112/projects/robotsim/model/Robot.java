@@ -17,7 +17,8 @@ public class Robot extends Component {
 
     private static final Style STYLE = new ComponentStyle(RGBColor.GREEN, RGBColor.BLACK, 3.0f, null);
 
-    private static final Style BLOCKED_STYLE = new ComponentStyle(RGBColor.RED, RGBColor.BLACK, 3.0f, new float[]{4.0f});
+    private static final Style BLOCKED_STYLE =
+            new ComponentStyle(RGBColor.RED, RGBColor.BLACK, 3.0f, new float[] {4.0f});
 
     private final Battery battery;
 
@@ -35,13 +36,14 @@ public class Robot extends Component {
 
     private Position memorizedTargetPosition;
 
-    private FactoryPathFinder pathFinder;
+    private final FactoryPathFinder pathFinder;
 
-    public Robot(final Factory factory,
-                 final FactoryPathFinder pathFinder,
-                 final CircularShape shape,
-                 final Battery battery,
-                 final String name ) {
+    public Robot(
+            final Factory factory,
+            final FactoryPathFinder pathFinder,
+            final CircularShape shape,
+            final Battery battery,
+            final String name) {
         super(factory, shape, name);
 
         this.pathFinder = pathFinder;
@@ -122,9 +124,63 @@ public class Robot extends Component {
 
         final int displacement = motion == null ? 0 : motion.moveToTarget();
 
-        notifyObservers();
+        if (displacement != 0) {
+            notifyObservers();
+        }
+
+        boolean isLocked = isLivelyLocked();
+        if (isLocked) {
+            final Component otherComponent = (Robot)
+                    getFactory().getMobileComponentAt(memorizedTargetPosition, this);
+
+            Position newPosition =
+                    findFreeNeighbouringPosition(getPosition(), memorizedTargetPosition);
+
+            // Affichage détaillé des informations sur l'interblocage
+            System.out.println("=== DÉTECTION D'INTERBLOCAGE ===");
+            System.out.println("Robot bloqué: " + getName());
+            System.out.println("  Position actuelle: " + getPosition());
+            System.out.println("  Position cible mémorisée: " + memorizedTargetPosition);
+
+            if (otherComponent != null && otherComponent instanceof Robot) {
+                Robot otherRobot = (Robot) otherComponent;
+                System.out.println("Robot bloquant: " + otherRobot.getName());
+                System.out.println("  Position du robot bloquant: " + otherRobot.getPosition());
+                System.out.println("  Position cible mémorisée du robot bloquant: " + otherRobot.getMemorizedTargetPosition());
+                System.out.println("  Vitesse du robot bloquant: " + otherRobot.getSpeed());
+                System.out.println("  État du robot bloquant (bloqué): " + otherRobot.blocked);
+            }
+
+            System.out.println("Solution: recherche d'une position libre adjacente");
+            System.out.println("  Nouvelle position cible: " + newPosition);
+            System.out.println("================================");
+
+            memorizedTargetPosition = newPosition;
+            return moveToNextPathPosition();
+        }
 
         return displacement;
+    }
+
+    private Position findFreeNeighbouringPosition(Position currentPosition, Position targetPosition) {
+
+        int dx = targetPosition.getxCoordinate() - currentPosition.getxCoordinate();
+        int dy = targetPosition.getyCoordinate() - currentPosition.getyCoordinate();
+        int stepX = Integer.compare(dx, 0) == 0 ? 1 : 0; // will be -1, 0, or 1
+        int stepY = Integer.compare(dy, 0) == 0 ? 1 : 0; // will be -1, 0, or 1
+
+        Position newTargetPosition =
+                new Position(
+                        currentPosition.getxCoordinate() + stepX, currentPosition.getyCoordinate() + stepY);
+
+        PositionedShape shape =
+                new RectangularShape(
+                        newTargetPosition.getxCoordinate(), newTargetPosition.getyCoordinate(), 2, 2);
+
+        if (getFactory().hasMobileComponentAt(shape, this))
+            return findFreeNeighbouringPosition(currentPosition, newTargetPosition);
+
+        return newTargetPosition;
     }
 
     private void computePathToCurrentTargetComponent() {
@@ -141,12 +197,10 @@ public class Robot extends Component {
             return null;
         }
 
-
         final Position targetPosition = getTargetPosition();
-        final PositionedShape shape = new RectangularShape(targetPosition.getxCoordinate(),
-                targetPosition.getyCoordinate(),
-                2,
-                2);
+        final PositionedShape shape =
+                new RectangularShape(
+                        targetPosition.getxCoordinate(), targetPosition.getyCoordinate(), 2, 2);
 
         // If there is another robot, memorize the target position for the next run
         if (getFactory().hasMobileComponentAt(shape, this)) {
@@ -162,10 +216,14 @@ public class Robot extends Component {
     }
 
     private Position getTargetPosition() {
-        // If a target position was memorized, it means that the robot was blocked during the last iteration
-        // so it waited for another robot to pass. So try to move to this memorized position otherwise move to
+        // If a target position was memorized, it means that the robot was blocked during the last
+        // iteration
+        // so it waited for another robot to pass. So try to move to this memorized position otherwise
+        // move to
         // the next position from the path
-        return this.memorizedTargetPosition == null ? currentPathPositionsIter.next() : this.memorizedTargetPosition;
+        return this.memorizedTargetPosition == null
+                ? currentPathPositionsIter.next()
+                : this.memorizedTargetPosition;
     }
 
     public boolean isLivelyLocked() {
@@ -173,10 +231,10 @@ public class Robot extends Component {
             return false;
         }
 
-        final Component otherComponent = getFactory().getMobileComponentAt(memorizedTargetPosition,
-                this);
+        final Component otherComponent =
+                getFactory().getMobileComponentAt(memorizedTargetPosition, this);
 
-        if (otherComponent instanceof Robot)  {
+        if (otherComponent instanceof Robot) {
             return getPosition().equals(((Robot) otherComponent).getMemorizedTargetPosition());
         }
 
