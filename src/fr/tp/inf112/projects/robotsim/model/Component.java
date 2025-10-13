@@ -6,7 +6,7 @@ import fr.tp.inf112.projects.canvas.model.Style;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import java.io.Serializable;
 
-public abstract class Component implements Figure, Serializable {
+public abstract class Component implements Runnable, Figure, Serializable {
 
   private static final long serialVersionUID = -5960950869184030220L;
   private final Factory factory;
@@ -21,6 +21,18 @@ public abstract class Component implements Figure, Serializable {
 
     if (factory != null) {
       factory.addComponent(this);
+    }
+  }
+
+  @Override
+  public void run() {
+    while (isSimulationStarted()) {
+      behave();
+      try {
+        Thread.sleep(50);
+      } catch (final InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
     }
   }
 
