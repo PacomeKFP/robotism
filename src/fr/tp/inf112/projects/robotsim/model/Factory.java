@@ -33,6 +33,7 @@ public class Factory extends Component implements Canvas, Observable {
     components = new ArrayList<>();
     observers = null;
     simulationStarted = false;
+    setId(name);
   }
 
   protected List<Observer> getObservers() {
