@@ -1,5 +1,7 @@
 package fr.tp.inf112.projects.robotsim.model;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.tp.inf112.projects.canvas.model.Style;
 import fr.tp.inf112.projects.canvas.model.impl.RGBColor;
 import fr.tp.inf112.projects.robotsim.model.motion.Motion;
@@ -7,37 +9,48 @@ import fr.tp.inf112.projects.robotsim.model.path.FactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.shapes.CircularShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
+
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE, isGetterVisibility = JsonAutoDetect.Visibility.NONE)
 public class Robot extends Component {
 
   @Serial private static final long serialVersionUID = -1218857231970296747L;
 
+  @JsonIgnore
   private static final Style STYLE = new ComponentStyle(RGBColor.GREEN, RGBColor.BLACK, 3.0f, null);
-
+  @JsonIgnore
   private static final Style BLOCKED_STYLE =
       new ComponentStyle(RGBColor.RED, RGBColor.BLACK, 3.0f, new float[] {4.0f});
 
-  private final Battery battery;
+  private Battery battery;
 
   private int speed;
 
   private List<Component> targetComponents;
 
+  @JsonIgnore
   private transient Iterator<Component> targetComponentsIterator;
 
   private Component currTargetComponent;
 
+  @JsonIgnore
   private transient Iterator<Position> currentPathPositionsIter;
 
+  @JsonIgnore
   private transient boolean blocked;
 
   private Position memorizedTargetPosition;
 
-  private final FactoryPathFinder pathFinder;
+  @JsonIgnore
+  private FactoryPathFinder pathFinder;
+
+  public Robot() {
+    this(null, null, null, null, null);
+  }
 
   public Robot(
       final Factory factory,
@@ -199,7 +212,7 @@ public class Robot extends Component {
   }
 
   private Motion computeMotion() {
-    if (!currentPathPositionsIter.hasNext()) {
+    if (currentPathPositionsIter == null || !currentPathPositionsIter.hasNext()) {
 
       // There is no free path to the target
       blocked = true;

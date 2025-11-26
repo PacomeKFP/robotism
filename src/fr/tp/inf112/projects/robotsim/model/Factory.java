@@ -1,5 +1,8 @@
 package fr.tp.inf112.projects.robotsim.model;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import fr.tp.inf112.projects.canvas.controller.Observable;
 import fr.tp.inf112.projects.canvas.controller.Observer;
 import fr.tp.inf112.projects.canvas.model.Canvas;
@@ -14,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE, isGetterVisibility = JsonAutoDetect.Visibility.NONE)
 public class Factory extends Component implements Canvas, Observable {
 
   @Serial
@@ -21,11 +25,18 @@ public class Factory extends Component implements Canvas, Observable {
 
   private static final ComponentStyle DEFAULT = new ComponentStyle(5.0f);
 
-  private final List<Component> components;
+  @JsonManagedReference
+  private List<Component> components;
 
+  @JsonIgnore
   private transient List<Observer> observers;
 
+  @JsonIgnore
   private transient boolean simulationStarted;
+
+  public Factory() {
+    this(0, 0, null);
+  }
 
   public Factory(final int width, final int height, final String name) {
     super(null, new RectangularShape(0, 0, width, height), name);

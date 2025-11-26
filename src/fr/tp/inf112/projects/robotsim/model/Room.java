@@ -1,37 +1,57 @@
 package fr.tp.inf112.projects.robotsim.model;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 import java.util.ArrayList;
 import java.util.List;
 
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE, isGetterVisibility = JsonAutoDetect.Visibility.NONE)
 public class Room extends Component {
 
   private static final long serialVersionUID = 1449569724908316962L;
   private static final int WALL_THICKNESS = 5;
-    private final PositionedShape leftWall;
-  private final PositionedShape rightWall;
-  private final PositionedShape topWall;
-  private final PositionedShape bottomWall;
-  private final List<Area> areas;
-  private final List<Door> doors;
+
+  @JsonIgnore
+  private PositionedShape leftWall;
+  @JsonIgnore
+  private PositionedShape rightWall;
+  @JsonIgnore
+  private PositionedShape topWall;
+  @JsonIgnore
+  private PositionedShape bottomWall;
+
+  private List<Area> areas;
+  private List<Door> doors;
+
+  public Room() {
+    this(null, null, null);
+  }
 
   public Room(final Factory factory, final RectangularShape shape, final String name) {
     super(factory, shape, name);
 
-    leftWall =
-        new RectangularShape(
-            getxCoordinate(), getyCoordinate(), WALL_THICKNESS, getHeight() + WALL_THICKNESS);
-    rightWall =
-        new RectangularShape(
-            getxCoordinate() + getWidth(),
-            getyCoordinate(),
-            WALL_THICKNESS,
-            getHeight() + WALL_THICKNESS);
-    topWall = new RectangularShape(getxCoordinate(), getyCoordinate(), getWidth(), WALL_THICKNESS);
-    bottomWall =
-        new RectangularShape(
-            getxCoordinate(), getyCoordinate() + getHeight(), getWidth(), WALL_THICKNESS);
+    if (shape != null) {
+      leftWall =
+          new RectangularShape(
+              getxCoordinate(), getyCoordinate(), WALL_THICKNESS, getHeight() + WALL_THICKNESS);
+      rightWall =
+          new RectangularShape(
+              getxCoordinate() + getWidth(),
+              getyCoordinate(),
+              WALL_THICKNESS,
+              getHeight() + WALL_THICKNESS);
+      topWall = new RectangularShape(getxCoordinate(), getyCoordinate(), getWidth(), WALL_THICKNESS);
+      bottomWall =
+          new RectangularShape(
+              getxCoordinate(), getyCoordinate() + getHeight(), getWidth(), WALL_THICKNESS);
+    } else {
+      leftWall = null;
+      rightWall = null;
+      topWall = null;
+      bottomWall = null;
+    }
 
     areas = new ArrayList<>();
     doors = new ArrayList<>();
@@ -55,6 +75,7 @@ public class Room extends Component {
 
   @Override
   public boolean overlays(final PositionedShape shape) {
+    if (leftWall == null) return false;
     return leftWall.overlays(shape)
         || rightWall.overlays(shape)
         || topWall.overlays(shape)
@@ -68,7 +89,7 @@ public class Room extends Component {
     if (overlayedDoor != null) {
       return overlayedDoor.canBeOverlayed(shape);
     }
-
+    if (leftWall == null) return true;
       return !leftWall.overlays(shape)
               && !rightWall.overlays(shape)
               && !topWall.overlays(shape)

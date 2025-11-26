@@ -1,7 +1,10 @@
 package fr.tp.inf112.projects.robotsim.model;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.io.Serializable;
 
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE, isGetterVisibility = JsonAutoDetect.Visibility.NONE)
 public class Position implements Serializable {
 
 	private static final long serialVersionUID = 7274819087013715987L;
@@ -9,6 +12,10 @@ public class Position implements Serializable {
 	private int xCoordinate;
 
 	private int yCoordinate;
+
+	public Position() {
+		this(0, 0);
+	}
 
 	public Position(final int xCoordinate,
 					final int yCoordinate) {
@@ -46,10 +53,10 @@ public class Position implements Serializable {
 		return true;
 	}
 
-
-    public Position getNeighbouringPosition() {
-        return new Position(xCoordinate - 1, yCoordinate);
-    }
+  @JsonIgnore
+  public Position getNeighbouringPosition() {
+    return new Position(xCoordinate - 1, yCoordinate);
+  }
 
 	@Override
 	public boolean equals(final Object objectToCompare) {
@@ -61,6 +68,11 @@ public class Position implements Serializable {
 
 		return getxCoordinate() == position.getxCoordinate() && getyCoordinate() == position.getyCoordinate();
 	}
+
+	@Override
+  public int hashCode() {
+    return Integer.hashCode(getxCoordinate()) ^ Integer.hashCode(getyCoordinate());
+  }
 
 	@Override
 	public String toString() {
