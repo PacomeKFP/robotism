@@ -18,6 +18,10 @@ public class Battery implements Serializable {
   public float consume(float energy) {
     level -= energy;
 
+    if (level <= 0) {
+      System.err.println("Warning: battery over-consumed!");
+    }
+
     return level;
   }
 

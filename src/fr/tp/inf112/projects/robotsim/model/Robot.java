@@ -7,7 +7,6 @@ import fr.tp.inf112.projects.robotsim.model.path.FactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.shapes.CircularShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
-
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -15,8 +14,7 @@ import java.util.List;
 
 public class Robot extends Component {
 
-  @Serial
-  private static final long serialVersionUID = -1218857231970296747L;
+  @Serial private static final long serialVersionUID = -1218857231970296747L;
 
   private static final Style STYLE = new ComponentStyle(RGBColor.GREEN, RGBColor.BLACK, 3.0f, null);
 
@@ -172,13 +170,22 @@ public class Robot extends Component {
     int stepX = dx == 0 ? 1 : 0; // will be -1, 0, or 1
     int stepY = dy == 0 ? 1 : 0; // will be -1, 0, or 1
 
-    Position newTargetPosition =
-        new Position(
-            currentPosition.getxCoordinate() + stepX, currentPosition.getyCoordinate() + stepY);
+    Position newTargetPosition = new Position(currentPosition.getxCoordinate(),  currentPosition.getyCoordinate());
+    if (dx > 0) {
+      newTargetPosition.setyCoordinate(newTargetPosition.getyCoordinate() - 10);
+    } else if (dx < 0) {
+      newTargetPosition.setyCoordinate(newTargetPosition.getyCoordinate() + 10);
+    }
+
+    if (dy > 0) {
+      newTargetPosition.setxCoordinate(newTargetPosition.getxCoordinate() + 10);
+    } else if (dy < 0) {
+      newTargetPosition.setxCoordinate(newTargetPosition.getxCoordinate() - 10);
+    }
 
     PositionedShape shape =
         new RectangularShape(
-            newTargetPosition.getxCoordinate(), newTargetPosition.getyCoordinate(), 2, 2);
+            newTargetPosition.getxCoordinate(), newTargetPosition.getyCoordinate(), 5, 5);
 
     if (getFactory().hasMobileComponentAt(shape, this))
       return findFreeNeighbouringPosition(currentPosition, newTargetPosition);

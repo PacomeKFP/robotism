@@ -1,0 +1,4 @@
+### Remarques
+1. Le code fourni tel qu'il est, ne permet pas, lorsqu'on charge un canvas de continuer l'animation qui s'executait lorsqu'on a sauvegardé le canvas. Cela est dû au fait qu'on ne sauvegarde que les _Composants_ de la fabrique, ignorant les données de celle ci. Pour remedier à cela, il suffirait de sauvegarder les données aussi, soit dans un autre fichier (Chaque composant avec ses données par exemple), soit dans le meme fichier.
+
+java -cp "bin;libs/jgrapht/lib/jgrapht-core-1.5.2.jar;libs/jgrapht/lib/jheaps-0.14.jar;libs/graph.jar;libs/canvas-viewer.jar" fr.tp.inf112.projects.robotsim.sockets.PersistenceServer
